@@ -1,0 +1,93 @@
+# Actualizar repositorios y paquetes
+sudo dnf update -y
+sudo dnf upgrade -y
+
+# Enumerar los repositorios activos
+sudo dnf repolist
+# Para verlos todos
+sudo dnf repolist all
+
+# Buscar la herramienta en el caché del repositorio
+sudo dnf search bashtop
+
+# Agregar repositorio y/o instalar Bashtop
+git clone https://github.com/aristocratos/bashtop.git
+cd bashtop
+make install
+
+# Presentar la herramienta
+./bashtop
+
+# Desinstalar y eliminar archivos de configuración
+make uninstall
+rm -rf ~/.config/bashtop
+
+# Eliminar dependencias no usadas
+sudo dnf autoremove -y
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+# Crear trabajo cron para actualizar el sistema a las 11 p.m.
+# edita el cron del root
+sudo crontab -e
+# agrega la linea de comandos
+0 23 * * * dnf -y update && dnf -y upgrade
+
+# Reinicio automático todos los domingos a las 3 a.m.
+# en el mismo crontab
+0 3 * * 0 /sbin/reboot
+
+# Crear tarea programada con at
+# Primero, habilita el servicio atd
+sudo systemctl enable --now atd
+# Ahora programa la tarea
+sudo at now + 1 minute
+# Dentro del prompt de at>, escribe:
+rm -rf /tmp/*
+# ctrl + d guardar y salir
+# Verifica las tareas pendientes
+atq
+# Muestra el contenido antes y después
+ls /tmp
+# Espera 1 min
+ls /tmp
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+# Gestión de Discos y Montajes
+
+# Agregar un nuevo disco de 20GB
+# Reinicia el sistema y comprueba que fue detectado
+sudo fdisk -l
+
+# Crear una partición ext4
+sudo fdisk /dev/sdb
+# Dentro del menú de fdisk
+n  (crear nueva partición)
+p  (primaria)
+1  (número de partición)
+Enter (usar inicio por defecto)
+Enter (usar final por defecto)
+w  (guardar y salir)
+
+# Fomatear
+sudo mkfs.ext4 /dev/sdb1
+
+# Montarlo en una carpeta del escritorio
+# Crear carpeta
+mkdir ~/Escritorio/DiscoNuevo
+sudo mount /dev/sdb1 ~/Escritorio/DiscoNuevo
+# Verificar el montaje
+df -h
+
+# Crear archivo dentro del disco montado
+cd ~/Escritorio/DiscoNuevo
+sudo touch AdrianAlcantara.txt
+ls
+
+# Desmontar y volver a montar en /mnt
+sudo umount ~/Escritorio/DiscoNuevo
+sudo mount /dev/sdb1 /mnt
+# Verificar que el archivo siga ahí
+cd /mnt
+ls
